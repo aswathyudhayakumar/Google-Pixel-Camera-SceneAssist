@@ -667,6 +667,10 @@
       pointer-events: none !important;
     }
 
+    .app:not(.plan-b) .camera-modes .mode-item--plan-b-only {
+      display: none !important;
+    }
+
     .camera-modes.plan-b .mode-item.mode-item--disabled {
       opacity: 0.42;
       cursor: default;
@@ -2829,6 +2833,15 @@
       <div class="camera-modes" id="cameraModes" role="tablist" aria-label="Camera modes">
         <button type="button" class="mode-item" role="tab" data-mode="action-pan" aria-selected="false">Action Pan</button>
         <button type="button" class="mode-item" role="tab" data-mode="long-exposure" aria-selected="false">Long Exposure</button>
+        <button
+          type="button"
+          class="mode-item mode-item--plan-b-only"
+          role="tab"
+          data-mode="scene-assist"
+          aria-selected="false"
+        >
+          Scene Assist
+        </button>
         <button type="button" class="mode-item" role="tab" data-mode="add-me" aria-selected="false">Add Me</button>
         <button type="button" class="mode-item" role="tab" data-mode="portrait" aria-selected="false">Portrait</button>
         <button type="button" class="mode-item active" role="tab" data-mode="photo" aria-selected="true" id="mode-photo">Photo</button>
@@ -4086,6 +4099,8 @@
     }
 
     const EXAMINE_INTENT_LABEL_CAP = 6;
+    /** Plan B Scene Assist bottom sheet: same intent rules as Plan A, show top N only. */
+    const SCENE_ASSIST_SHEET_INTENT_CAP = 3;
 
     /**
      * Shared OCR string for Plan A (Examine) and Plan B (Scene Assist) so intent rules see the same text.
@@ -5973,7 +5988,7 @@ Rules:
 
     function openSceneAssistIntentSheet(intentLabels) {
       if (!sceneAssistBackdrop || !sceneAssistCards) return;
-      const list = finalizeExamineIntentLabelsForPlanA(intentLabels);
+      const list = finalizeExamineIntentLabelsForPlanA(intentLabels).slice(0, SCENE_ASSIST_SHEET_INTENT_CAP);
       sceneAssistCards.innerHTML = "";
       const frag = document.createDocumentFragment();
       for (const rawLabel of list) {
@@ -7498,18 +7513,6 @@ Rules:
 
       const wrap = document.getElementById("cameraModes");
       if (!wrap) return;
-
-      const le = wrap.querySelector('[data-mode="long-exposure"]');
-      if (le && !wrap.querySelector('[data-mode="scene-assist"]')) {
-        const sa = document.createElement("button");
-        sa.type = "button";
-        sa.className = "mode-item";
-        sa.setAttribute("role", "tab");
-        sa.setAttribute("data-mode", "scene-assist");
-        sa.setAttribute("aria-selected", "false");
-        sa.textContent = "Scene Assist";
-        le.insertAdjacentElement("afterend", sa);
-      }
 
       wrap.classList.add("plan-b");
       wrap.querySelectorAll(".mode-item").forEach((btn) => {
